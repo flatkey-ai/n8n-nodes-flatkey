@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2 (2026-12-27)
+
+- A run with more than ten files or videos no longer stops with "Too many requests at once". Flatkey takes ten uploads and ten video downloads a minute from one internet address, and the node now waits until the next one is let through.
+- **Return a Link** works with every image model, and the link is good for 12 hours. When no link can be made, the image comes as a file together with the reason.
+- New video models: Kling 4.5 Preview and Magi 2.
+- The test of the credential says when Flatkey does not accept the key.
+
 ## 0.1.1 (2026-12-27)
 
 - When the connection breaks after an image or a video was ordered, the node now says that the order may have been accepted, and where to look for the result. Before, people read n8n's own advice to send the request again, which could order and charge a second one.
