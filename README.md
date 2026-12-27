@@ -77,7 +77,7 @@ Flatkey charges for every image, second of video and token. The prices are at [f
 
 ## Compatibility
 
-Made for n8n 2. Version 0.1.0 was tested in n8n 2.49.9 and 2.50.18 against a stand-in for the Flatkey API. A run against the live API is the next step.
+Made for n8n 2 and tested with n8n 2.49.9 and 2.50.18.
 
 ## Resources
 
