@@ -11,6 +11,8 @@ Flatkey makes this package and sells the API it connects to. [n8n](https://n8n.i
 1. In n8n, open **Settings > Community nodes** and select **Install**.
 2. Enter `@flatkey-ai/n8n-nodes-flatkey` and confirm.
 
+n8n Cloud and n8n 3 install only packages that n8n has verified. On your own server you can allow others with the environment variable `N8N_UNVERIFIED_PACKAGES_ENABLED=true`.
+
 n8n's [installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) explains the other ways to install.
 
 ## Credential
@@ -77,7 +79,7 @@ Flatkey charges for every image, second of video and token. The prices are at [f
 
 ## Compatibility
 
-Made for n8n 2 and tested with n8n 2.49.9 and 2.50.18.
+Works with n8n 2 and 3. Tested with n8n 2.49.9, 2.50.18 and 3.7.3.
 
 ## Resources
 

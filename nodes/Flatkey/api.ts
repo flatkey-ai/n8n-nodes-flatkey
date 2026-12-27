@@ -5,7 +5,6 @@ import type {
 	IHttpRequestMethods,
 	IHttpRequestOptions,
 	IN8nHttpFullResponse,
-	JsonObject,
 } from 'n8n-workflow';
 import { jsonParse, NodeApiError, NodeOperationError, sleep } from 'n8n-workflow';
 
@@ -18,6 +17,9 @@ const CONSOLE_URL = 'https://console.flatkey.ai';
 
 /** The console keeps every finished image and video for 30 days. */
 const CHECK_FIRST = `The order may have been accepted all the same. Look for the result at ${CONSOLE_URL}/usage-logs/task before you run the node again.`;
+
+/** Codes of a connection that never came about, so the request cannot have arrived. */
+const NOT_CONNECTED = ['EAI_AGAIN', 'ECONNREFUSED', 'ENOTFOUND'];
 
 /** Pauses before the same request is sent again. */
 const RETRY_AFTER_MS = [2_000, 5_000, 10_000];
@@ -90,8 +92,9 @@ export function videoUrl(id: string): string {
 
 /**
  * Reading, uploading and downloading are free, so those requests are repeated when the connection
- * or the service has a bad moment. An order is repeated only after a 429, the one answer that
- * proves it was not accepted. After any other answer a second order could be charged as well.
+ * or the service has a bad moment. An order is repeated only when it is certain that it was not
+ * accepted: it never reached Flatkey, or the answer was a 429. In any other case a second order
+ * could be charged as well.
  */
 async function send(
 	this: IExecuteFunctions,
@@ -105,14 +108,23 @@ async function send(
 		try {
 			response = await request();
 		} catch (error) {
-			if (order || pause === undefined) {
-				throw new NodeApiError(this.getNode(), error as JsonObject, {
-					itemIndex,
-					message: 'No answer from Flatkey',
-					description: order
-						? CHECK_FIRST
-						: 'Check the internet connection of n8n and run the node again.',
-				});
+			const { code, reason } = connectionFault(error);
+			const maybeAccepted = order !== undefined && !NOT_CONNECTED.includes(code);
+			if (maybeAccepted || pause === undefined) {
+				const advice = maybeAccepted
+					? CHECK_FIRST
+					: 'Check the internet connection of n8n and run the node again.';
+				// An error of n8n that is passed on keeps its own text, which says to send the request again
+				// at once. So the new error gets the reason only.
+				throw new NodeApiError(
+					this.getNode(),
+					{ message: reason },
+					{
+						itemIndex,
+						message: 'No answer from Flatkey',
+						description: `${advice} n8n says: ${reason}`,
+					},
+				);
 			}
 			await sleep(pause);
 			continue;
@@ -131,6 +143,13 @@ async function send(
 			{ itemIndex, httpCode: String(statusCode), ...explain(statusCode, reason, order) },
 		);
 	}
+}
+
+/** Why there was no answer. n8n puts a text of its own in front of the reason its HTTP client gave. */
+function connectionFault(error: unknown): { code: string; reason: string } {
+	const { code, httpCode, message, messages } = error as Partial<NodeApiError> & { code?: string };
+	const name = code ?? httpCode ?? '';
+	return { code: name, reason: messages?.[0] || message || name };
 }
 
 /** What a failed item reports. An answer of Flatkey keeps its status, everything else gets the item it belongs to. */

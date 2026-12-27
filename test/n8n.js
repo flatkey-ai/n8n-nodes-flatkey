@@ -1,6 +1,8 @@
 // A small stand-in for n8n: runs the built node on the given items and keeps every request it sends.
 const { setImmediate: nextTurn } = require('node:timers/promises');
 
+const { NodeApiError } = require('n8n-workflow');
+
 const { Flatkey } = require('../dist/nodes/Flatkey/Flatkey.node.js');
 
 const JPEG = Buffer.from('ffd8ffe000104a46494600010100', 'hex');
@@ -37,16 +39,22 @@ async function run(t, { parameters, service, files = [{}], continueOnFail = fals
 		return await service(options, requests.length);
 	};
 	const valuesOf = (item) => (typeof parameters === 'function' ? parameters(item) : parameters);
+	const node = { id: '1', name: 'Flatkey', type: 'flatkey', typeVersion: 1, parameters: {} };
 	const n8n = {
-		getNode: () => ({ id: '1', name: 'Flatkey', type: 'flatkey', typeVersion: 1, parameters: {} }),
+		getNode: () => node,
 		getInputData: () => files.map(() => ({ json: {} })),
 		getNodeParameter: (name, item, fallback) => valuesOf(item)[name] ?? fallback,
 		continueOnFail: () => continueOnFail,
 		getExecutionCancelSignal: () => ({ aborted: cancelled?.() ?? false }),
 		helpers: {
 			httpRequest: send,
-			httpRequestWithAuthentication: async (credential, options) =>
-				await send({ credential, ...options }),
+			httpRequestWithAuthentication: async (credential, options) => {
+				try {
+					return await send({ credential, ...options });
+				} catch (error) {
+					throw new NodeApiError(node, error); // the way n8n reports a lost connection
+				}
+			},
 			assertBinaryData: (item, field) => {
 				if (!files[item][field]) throw new Error(`no file in "${field}"`);
 			},

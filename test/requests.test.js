@@ -12,9 +12,11 @@ const image = {
 };
 const picture = ok({ data: [{ b64_json: PNG.toString('base64') }] });
 
-const lostConnection = () => {
-	throw new Error('socket hang up');
+const broken = (code, message) => () => {
+	throw Object.assign(new Error(message), { code });
 };
+const lostConnection = broken('ECONNRESET', 'socket hang up');
+const noConnection = broken('ENOTFOUND', 'getaddrinfo ENOTFOUND router.flatkey.ai');
 
 test('a request goes out with the credential and says that it comes from n8n', async (t) => {
 	const { items, requests } = await run(t, {
@@ -56,11 +58,29 @@ test('an order is sent again only after "too many requests"', async (t) => {
 	}
 });
 
+test('an order that never reached Flatkey is sent again', async (t) => {
+	const { requests } = await run(t, {
+		parameters: image,
+		service: (request, n) => (n === 1 ? noConnection() : picture),
+	});
+	assert.equal(requests.length, 2);
+
+	await assert.rejects(run(t, { parameters: image, service: noConnection }), (error) => {
+		assert.equal(error.requests.length, 4);
+		assert.equal(error.message, 'No answer from Flatkey');
+		assert.match(error.description, /^Check the internet connection.*ENOTFOUND/);
+		return true;
+	});
+});
+
 test('after an order without a clear answer people are sent to their finished files first', async (t) => {
 	const gateway = () => ({ statusCode: 524, body: '<html>A timeout occurred</html>' });
-	for (const service of [lostConnection, gateway]) {
+	const timeout = broken('ECONNABORTED', 'timeout of 600000ms exceeded');
+	for (const service of [lostConnection, timeout, gateway]) {
 		await assert.rejects(run(t, { parameters: image, service }), {
-			description: /may have been accepted.*console\.flatkey\.ai\/usage-logs\/task before/,
+			message: /^(No answer from Flatkey|Flatkey could not complete the request)$/,
+			description:
+				/^The order may have been accepted.*console\.flatkey\.ai\/usage-logs\/task before/,
 		});
 	}
 	await assert.rejects(

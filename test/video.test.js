@@ -22,7 +22,9 @@ function videoService(looks = {}, file = () => ok(MP4)) {
 		if (method === 'POST') return ok({ id: `task_${++ordered}`, status: 'queued' });
 		if (url.endsWith('/content')) return file();
 		const answers = looks[url.split('/').pop()] ?? [ok({ status: 'completed' })];
-		return answers.length > 1 ? answers.shift() : answers[0];
+		const answer = answers.length > 1 ? answers.shift() : answers[0];
+		if (answer instanceof Error) throw answer;
+		return answer;
 	};
 }
 const bodyOf = async (t, parameters) =>
@@ -169,6 +171,13 @@ test('a look that fails for a moment does not end the wait', async (t) => {
 	const looks = {
 		task_1: [...Array.from({ length: 4 }, () => refusal(503, 'busy')), ok({ status: 'completed' })],
 	};
+	const { items } = await run(t, { parameters: video, service: videoService(looks) });
+	assert.equal(items[0].json.status, 'completed');
+});
+
+test('a connection that stays away for a while does not end the wait', async (t) => {
+	const lost = Object.assign(new Error('socket hang up'), { code: 'ECONNRESET' });
+	const looks = { task_1: [...Array(10).fill(lost), ok({ status: 'completed' })] };
 	const { items } = await run(t, { parameters: video, service: videoService(looks) });
 	assert.equal(items[0].json.status, 'completed');
 });
