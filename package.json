@@ -1,6 +1,6 @@
 {
   "name": "@flatkey-ai/n8n-nodes-flatkey",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "n8n nodes for Flatkey: generate images and videos and run chat models in the AI Agent with one API key",
   "license": "MIT",
   "homepage": "https://flatkey.ai",

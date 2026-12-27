@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.1 (unreleased)
+## 0.1.1 (2026-12-27)
 
 - When the connection breaks after an image or a video was ordered, the node now says that the order may have been accepted, and where to look for the result. Before, people read n8n's own advice to send the request again, which could order and charge a second one.
 - An order that never reached Flatkey, because there was no connection at all, is sent again by itself.
