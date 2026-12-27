@@ -1,0 +1,1852 @@
+{
+  "name": "Plan, approve and film product video ads with DeepSeek and Seedance",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Plan and film video ads for a product",
+        "formDescription": "Upload one photo that shows only the product, without people. You see the ideas and their price first. Nothing is filmed before you choose.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Product photo",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".jpg, .jpeg, .png, .webp",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Product name",
+              "placeholder": "Trail Mug 350",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "What should the ads say about it?",
+              "fieldType": "textarea",
+              "placeholder": "A steel travel mug that keeps coffee hot for eight hours",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Who is it for?",
+              "placeholder": "People who commute by train",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Spoken language",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "English"
+                  },
+                  {
+                    "option": "Spanish"
+                  },
+                  {
+                    "option": "Brazilian Portuguese"
+                  },
+                  {
+                    "option": "French"
+                  },
+                  {
+                    "option": "German"
+                  },
+                  {
+                    "option": "Italian"
+                  },
+                  {
+                    "option": "Japanese"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Number of ideas",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "3"
+                  },
+                  {
+                    "option": "4"
+                  },
+                  {
+                    "option": "5"
+                  },
+                  {
+                    "option": "6"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "be40caa8-f916-0085-547a-2ebab0ec8ecb",
+      "name": "Product form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "9274ad0e-01c7-c32a-c08f-8099ab069d12"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://router.flatkey.ai/v1/temp-media/images",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "Product_photo"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "77b62310-b221-b472-1fdf-834b91db0064",
+      "name": "Upload the photo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "91b4bc76-5da2-1a54-d8ee-1091154908d0",
+              "leftValue": "={{ $json.success }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "88165dab-dc7f-26ff-f128-ff0d37b5480f",
+      "name": "Photo accepted?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "65838a84-81a3-6050-42b3-c3bb8c94d08b",
+              "name": "brand_style",
+              "value": "Warm and calm, speaks to one person, a little humor",
+              "type": "string"
+            },
+            {
+              "id": "c5c1165f-2335-3311-6336-1c8a0fd9be8e",
+              "name": "words_to_avoid",
+              "value": "best, number one, guaranteed, free",
+              "type": "string"
+            },
+            {
+              "id": "9b093be2-93d8-55e3-2b45-f43913555762",
+              "name": "daily_limit_usd",
+              "value": 5,
+              "type": "number"
+            },
+            {
+              "id": "168c3fd7-b23a-5e8e-ae24-ee34c48b7f05",
+              "name": "seconds",
+              "value": 5,
+              "type": "number"
+            },
+            {
+              "id": "31630bf5-afc8-70d5-7e42-7e7c5fc78261",
+              "name": "ratio",
+              "value": "9:16",
+              "type": "string"
+            },
+            {
+              "id": "195f5e92-afee-de2f-98b0-afa3f3160ae1",
+              "name": "writer_model",
+              "value": "deepseek-v4-1-flash-1214",
+              "type": "string"
+            },
+            {
+              "id": "44446a92-7829-1c45-c617-f36b182f6939",
+              "name": "video_model",
+              "value": "seedance-2.0-mini",
+              "type": "string"
+            },
+            {
+              "id": "48fbd39f-1f7b-c3e7-b632-4e3b257f5ef4",
+              "name": "standard_quality",
+              "value": "480p",
+              "type": "string"
+            },
+            {
+              "id": "94f5d14e-ff95-e58f-e1e0-0f0863e0b422",
+              "name": "high_quality",
+              "value": "720p",
+              "type": "string"
+            },
+            {
+              "id": "36f76c48-31a6-d4a7-1edb-0afbe7ad6c5d",
+              "name": "standard_price_per_second",
+              "value": 0.0317,
+              "type": "number"
+            },
+            {
+              "id": "c6119d2f-e498-4c4c-371f-61e84559cffb",
+              "name": "high_price_per_second",
+              "value": 0.0681,
+              "type": "number"
+            },
+            {
+              "id": "05d6630c-4dbc-15e1-87da-c979edb30003",
+              "name": "photo_url",
+              "value": "={{ $json.data.signed_url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8c303d12-550f-c07e-b7ee-f5e24b26bade",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://router.flatkey.ai/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: $json.writer_model,\n  thinking: { type: 'disabled' },\n  response_format: { type: 'json_object' },\n  max_tokens: 500,\n  messages: [\n    {\n      role: 'system',\n      content: 'You check a product photo before it is used in video ads. You answer with one JSON object and nothing else: {\"usable\": true, \"reason\": \"\", \"looks\": \"shape, color, material and visible parts of the product in one sentence\"}. usable is false when the face of a person can be seen, when it is not clear which product is meant, or when the product is too dark or too blurred to copy. reason then says in one short sentence what to change about the photo.'\n    },\n    {\n      role: 'user',\n      content: [\n        { type: 'text', text: 'Check the photo of this product: ' + $('Product form').first().json['Product name'] },\n        { type: 'image_url', image_url: { url: $json.photo_url } }\n      ]\n    }\n  ]\n}) }}",
+        "options": {}
+      },
+      "id": "589253cb-1089-3a17-74fd-647d944eb3dc",
+      "name": "Check the photo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Reads what DeepSeek says about the photo. If the answer can't be read, the workflow goes on:\n// nothing is filmed before a person has chosen the ads anyway.\nconst answer = $input.first().json.choices?.[0]?.message?.content ?? '';\n\nlet check = {};\ntry {\n  check = JSON.parse(answer.slice(answer.indexOf('{'), answer.lastIndexOf('}') + 1));\n} catch (error) {\n  // An unreadable answer counts as \"usable\".\n}\n\nreturn [\n  {\n    json: {\n      usable: check.usable !== false,\n      looks: check.looks ?? '',\n      title: 'Please use another photo',\n      message: check.reason || 'Choose a sharp photo that shows only the product.',\n    },\n  },\n];"
+      },
+      "id": "1c2b63b9-24dc-04af-72bd-359b7af1a8b1",
+      "name": "Read the photo check",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "bedc6d4a-84c5-c1dc-bb25-9ef980f83676",
+              "leftValue": "={{ $json.usable }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "c4e09a11-00a1-439c-1e76-35b79c6fd407",
+      "name": "Photo usable?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://flatkey.ai/api/models/price-index",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "c82e4558-cdf4-5b2a-6c8f-69a3fcfd1420",
+      "name": "Look up the prices",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "Video ads",
+        "columns": {
+          "column": [
+            {
+              "name": "ad_key",
+              "type": "string"
+            },
+            {
+              "name": "day",
+              "type": "string"
+            },
+            {
+              "name": "product",
+              "type": "string"
+            },
+            {
+              "name": "idea",
+              "type": "string"
+            },
+            {
+              "name": "spoken_line",
+              "type": "string"
+            },
+            {
+              "name": "caption",
+              "type": "string"
+            },
+            {
+              "name": "clip_id",
+              "type": "string"
+            },
+            {
+              "name": "status",
+              "type": "string"
+            },
+            {
+              "name": "quality",
+              "type": "string"
+            },
+            {
+              "name": "seconds",
+              "type": "number"
+            },
+            {
+              "name": "cost_usd",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      },
+      "id": "d8e5af63-740b-37c2-a5a5-6331d3033cb0",
+      "name": "Open the ad list",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Open the ad list').first().json.id }}"
+        },
+        "matchType": "anyCondition",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "day",
+              "condition": "eq",
+              "keyValue": "={{ $now.toISODate() }}"
+            },
+            {
+              "keyName": "product",
+              "condition": "eq",
+              "keyValue": "={{ $('Product form').first().json['Product name'].trim() }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "2daefb36-7bd4-58e5-0f5a-c5b8216b6820",
+      "name": "Find past ads",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1980,
+        0
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Works out what one ad costs, what is left of today's limit and which ideas this product already had.\nconst settings = $('Settings').first().json;\nconst product = $('Product form').first().json['Product name'].trim();\nconst seconds = Number(settings.seconds);\nconst limit = Number(settings.daily_limit_usd);\n\nconst models = $('Look up the prices').first().json.data?.items ?? [];\nconst model = models.find((entry) => entry.model === settings.video_model);\nconst priceOf = (quality, fallback) => {\n  const line = model?.per_second?.find((entry) => entry.resolution === quality && !entry.reference_video);\n  return seconds * Number(line?.price ?? fallback);\n};\nconst price = {\n  standard: priceOf(settings.standard_quality, settings.standard_price_per_second),\n  high: priceOf(settings.high_quality, settings.high_price_per_second),\n};\n\nconst rows = $input.all().map((item) => item.json).filter((row) => row.ad_key);\nconst spent = rows\n  .filter((row) => row.day === $now.toISODate())\n  .reduce((sum, row) => sum + Number(row.cost_usd ?? 0), 0);\nconst left = Math.max(0, limit - spent);\n\nreturn [\n  {\n    json: {\n      price,\n      spent_today: spent,\n      left_today: left,\n      enough: left >= price.standard,\n      past_ideas: [...new Set(rows.filter((row) => row.product === product).map((row) => row.idea))].slice(-30),\n      title: 'The limit for today is reached',\n      message: `$${spent.toFixed(2)} of $${limit.toFixed(2)} were used today, and one more ad costs $${price.standard.toFixed(2)}. Come back tomorrow, or raise daily_limit_usd in the step \"Settings\".`,\n    },\n  },\n];"
+      },
+      "id": "a0088701-6bc6-dcc5-6038-63501c08eadd",
+      "name": "Work out the budget",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c8af4b28-ed9e-b843-0cbd-b764b9ed9c4d",
+              "leftValue": "={{ $json.enough }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "d0ce76d4-32e8-bfd8-de00-c094b16d39ef",
+      "name": "Enough left today?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2420,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Every way that ends early arrives here. The last page then says in plain words what to do.\nconst item = $input.first().json;\nconst details = JSON.stringify(item.error ?? '');\n\nlet title = item.title ?? 'The photo was not accepted';\nlet message = item.message;\nif (item.error) {\n  title = 'The workflow stopped';\n  if (/insufficient|not enough|\\b402\\b/i.test(details)) message = 'The Flatkey balance is used up. Add balance at console.flatkey.ai and send the form again.';\n  else if (/\\b401\\b|Invalid token/i.test(details)) message = 'The Flatkey key was not accepted. Check the Bearer Auth credential of this workflow.';\n  else if (/\\b429\\b/.test(details)) message = 'There were too many requests at once. Wait a minute and send the form again.';\n  else message = 'Flatkey did not answer as expected. Send the form again in a few minutes. The execution in n8n shows the details.';\n}\n\nreturn [{ json: { title, message: message || 'Choose a JPEG, PNG or WebP photo of up to 20 MB.' } }];"
+      },
+      "id": "1ae93d11-227b-f519-a4e4-78c2f9cd1b5f",
+      "name": "Explain the problem",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        390
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "text",
+        "completionTitle": "={{ $json.title }}",
+        "completionMessage": "={{ $json.message }}",
+        "options": {}
+      },
+      "id": "62117459-0e92-80d0-8c48-81c65c5f20ca",
+      "name": "Stop with a reason",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.3,
+      "position": [
+        1320,
+        390
+      ],
+      "webhookId": "23187d95-40d2-f2d0-d474-95d9bbb363d5"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://router.flatkey.ai/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: $('Settings').first().json.writer_model,\n  thinking: { type: 'disabled' },\n  response_format: { type: 'json_object' },\n  max_tokens: 4000,\n  messages: [\n    {\n      role: 'system',\n      content: 'You write short vertical video ads for small brands. You answer with one JSON object and nothing else: {\"ads\": [{\"idea\": \"three to five words\", \"spoken_line\": \"one sentence\", \"video_prompt\": \"the scene\", \"caption\": \"the text of the post\"}]}. Every ad sells the same product with a different idea. video_prompt is in English, 60 to 90 words, one continuous shot: where the product is, what happens, how the camera moves, the light and the sounds. Call the product \"the product from image 1\" and describe it exactly as the photo shows it. No text, captions, prices or logos on screen beyond what is printed on the product. caption has one or two short sentences and three hashtags. Promise only what the person wrote about the product, and use no number that the person did not write.'\n    },\n    {\n      role: 'user',\n      content: [\n        {\n          type: 'text',\n          text: [\n            'Write ideas for vertical video ads for this product.',\n            'Number of ideas: ' + $('Product form').first().json['Number of ideas'],\n            'Product: ' + $('Product form').first().json['Product name'],\n            'What the ads may say: ' + $('Product form').first().json['What should the ads say about it?'],\n            'Customers: ' + $('Product form').first().json['Who is it for?'],\n            'How it looks: ' + $('Read the photo check').first().json.looks,\n            'Language of spoken_line and caption: ' + $('Product form').first().json['Spoken language'],\n            'Length of each ad: ' + $('Settings').first().json.seconds + ' seconds',\n            'Length of spoken_line: at most ' + ($('Product form').first().json['Spoken language'] === 'Japanese' ? $('Settings').first().json.seconds * 6 + ' characters' : Math.floor($('Settings').first().json.seconds * 2.2) + ' words'),\n            'Style: ' + $('Settings').first().json.brand_style,\n            'Never use these words: ' + $('Settings').first().json.words_to_avoid,\n            'Ideas this product already had, do not repeat them: ' + ($('Work out the budget').first().json.past_ideas.join('; ') || 'none'),\n            $json.notes ? 'The person has seen these ideas: ' + JSON.stringify($json.ads) + '\\nWhat the person wants to change: ' + $json.notes + '\\nWrite the complete list again. Keep what the person did not mention.' : '',\n            $json.problems ? 'Your last list: ' + JSON.stringify($json.ads) + '\\nIts problems: ' + $json.problems.join('. ') + '.\\nWrite the complete list again. Solve every problem and leave everything else as it is.' : ''\n          ].filter(Boolean).join('\\n')\n        },\n        { type: 'image_url', image_url: { url: $('Settings').first().json.photo_url } }\n      ]\n    }\n  ]\n}) }}",
+        "options": {}
+      },
+      "id": "d3d584a4-b922-ed1e-a826-e2a1c3bbd8c5",
+      "name": "Write the ideas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        860
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Checks every idea before a person sees it: length, words to avoid, numbers nobody mentioned, repeats.\nconst form = $('Product form').first().json;\nconst settings = $('Settings').first().json;\nconst wanted = Number(form['Number of ideas']);\n\nconst japanese = form['Spoken language'] === 'Japanese';\nconst longest = Math.floor(Number(settings.seconds) * (japanese ? 6 : 2.2));\nconst lengthOf = (line) => (japanese ? line.length : line.split(/\\s+/).length);\n\nconst answer = $input.first().json.choices?.[0]?.message?.content ?? '';\nlet written = [];\ntry {\n  written = JSON.parse(answer.slice(answer.indexOf('{'), answer.lastIndexOf('}') + 1)).ads ?? [];\n} catch (error) {\n  // No answer or an unreadable one: the ideas from before stay, and the list is asked for again.\n}\n\n// This step runs again after every repair and every change.\nconst before = $runIndex > 0 ? $('Check the ideas').first(0, $runIndex - 1).json : { ads: [], fine: true };\nconst repairs = before.fine ? 0 : before.repairs + 1;\nconst nothingNew = written.length === 0;\nif (nothingNew) written = before.ads;\n\nconst avoid = String(settings.words_to_avoid).split(',').map((word) => word.trim().toLowerCase()).filter(Boolean);\nconst wordsOf = (text) => ` ${text.toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, ' ')} `;\nconst numbersOf = (text) => text.match(/\\d+(?:[.,]\\d+)?/g) ?? [];\nconst known = numbersOf(`${form['Product name']} ${form['What should the ads say about it?']} ${form['Who is it for?']}`);\nconst past = $('Work out the budget').first().json.past_ideas.map((idea) => idea.toLowerCase());\n\nconst ads = written\n  .filter((ad) => ad.idea && ad.spoken_line && ad.video_prompt)\n  .slice(0, wanted)\n  .map((ad, index) => {\n    const line = String(ad.spoken_line).trim();\n    const caption = String(ad.caption ?? '').trim();\n    const problems = [];\n    if (lengthOf(line) > longest) problems.push(`the spoken line is longer than ${longest} ${japanese ? 'characters' : 'words'}`);\n    for (const word of avoid.filter((entry) => wordsOf(`${line} ${caption}`).includes(wordsOf(entry)))) problems.push(`it uses the word \"${word}\"`);\n    for (const number of numbersOf(`${line} ${caption}`).filter((entry) => !known.includes(entry))) problems.push(`it names the number ${number}, which nobody mentioned`);\n    if (past.includes(String(ad.idea).toLowerCase())) problems.push('this product already had this idea');\n    return { number: index + 1, idea: String(ad.idea), spoken_line: line, video_prompt: String(ad.video_prompt), caption, problems };\n  });\n\nconst problems = ads.flatMap((ad) => ad.problems.map((problem) => `Ad ${ad.number}: ${problem}`));\nif (ads.length < wanted) problems.push(`Only ${ads.length} of ${wanted} ads are complete. Write the missing ones`);\nif (nothingNew) problems.push('No new list came back');\n\n// After two repairs the person sees the ideas as they are, with a warning where something is wrong.\nconst fine = problems.length === 0 || repairs >= 2;\nconst hint = fine && nothingNew ? 'DeepSeek sent no new ideas. Choose \"Write new ideas\" to try again.' : undefined;\nreturn [{ json: { ads, problems, repairs, fine, hint } }];"
+      },
+      "id": "63d824d4-126b-0184-0c6c-88e14c024f82",
+      "name": "Check the ideas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        860
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6d90d114-61e1-7d17-8583-1b8283ed57ad",
+              "leftValue": "={{ $json.fine }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "7094668a-8d59-d63c-3d76-cc8e70c8a69c",
+      "name": "Ideas fine?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        860
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Builds the page on which a person decides what is filmed. It always shows the newest ideas.\nconst settings = $('Settings').first().json;\nconst budget = $('Work out the budget').first().json;\nconst { ads } = $('Check the ideas').first().json;\nconst { hint } = $input.first().json;\n\nconst text = (value) => String(value ?? '').replace(/[&<>\"']/g, (sign) => `&#${sign.charCodeAt(0)};`);\nconst usd = (value) => `$${value.toFixed(2)}`;\n\nconst cards = ads.map((ad) => {\n  const warning = ad.problems.length > 0 ? `<p><b>Please check:</b> ${text(ad.problems.join(', '))}.</p>` : '';\n  return `<h3>${ad.number}. ${text(ad.idea)}</h3><p><b>Voice:</b> ${text(ad.spoken_line)}</p><p><b>Scene:</b> ${text(ad.video_prompt)}</p><p><b>Post text:</b> ${text(ad.caption)}</p>${warning}`;\n});\nconst intro = [\n  hint ? `<p><b>${text(hint)}</b></p>` : '',\n  ads.length === 0 ? '<p>There is no usable idea yet.</p>' : '',\n  `<p>${usd(budget.left_today)} of your daily limit of ${usd(Number(settings.daily_limit_usd))} is left.</p>`,\n];\n\nconst labels = ads.map((ad) => `${ad.number}. ${ad.idea}`);\nconst steps = {\n  standard: `Film the ticked ads in ${settings.standard_quality}, ${usd(budget.price.standard)} each`,\n  high: `Film the ticked ads in ${settings.high_quality}, ${usd(budget.price.high)} each`,\n  change: 'Write new ideas with my notes',\n  stop: 'Stop, film nothing',\n};\nconst options = (values) => ({ values: values.map((option) => ({ option })) });\nconst nothingToFilm = ads.length === 0;\n\nconst fields = [\n  { fieldType: 'html', elementName: 'ideas', html: [...intro, ...cards].join('') },\n  ...(nothingToFilm ? [] : [{ fieldLabel: 'Which ads?', fieldType: 'checkbox', fieldOptions: options(labels) }]),\n  { fieldLabel: 'What happens next?', fieldType: 'radio', requiredField: true, fieldOptions: options(nothingToFilm ? [steps.change, steps.stop] : Object.values(steps)) },\n  { fieldLabel: 'Notes for new ideas', fieldType: 'textarea', placeholder: 'Number 2 is too loud. Show the product outdoors.' },\n];\n\nreturn [{ json: { fields, labels, steps, ads } }];"
+      },
+      "id": "1c04ccd4-e27c-c0ee-4bd0-3598fda102b3",
+      "name": "Build the choice page",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        860
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "page",
+        "defineForm": "json",
+        "jsonOutput": "={{ JSON.stringify($json.fields) }}",
+        "options": {
+          "formTitle": "Choose your video ads",
+          "formDescription": "Filming takes three to six minutes. Please keep the page open until the ads are shown.",
+          "buttonLabel": "Go on"
+        }
+      },
+      "id": "b614b8a2-abcd-dda9-ebdb-92797ecfd951",
+      "name": "Choose the ads",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.3,
+      "position": [
+        880,
+        860
+      ],
+      "webhookId": "42eb9ab0-deba-3450-3f9d-0dc263e31a92"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Turns the answers on the page into one of four ways: film, change, again or stop.\nconst { ads, labels, steps } = $('Build the choice page').first().json;\nconst budget = $('Work out the budget').first().json;\nconst answer = $input.first().json;\n\nconst next = Object.keys(steps).find((step) => steps[step] === answer['What happens next?']);\nconst ticked = [answer['Which ads?'] ?? []].flat();\nconst chosen = ads.filter((ad, index) => ticked.includes(labels[index]));\nconst notes = String(answer['Notes for new ideas'] ?? '').trim();\nconst usd = (value) => `$${value.toFixed(2)}`;\nconst go = (way, more = {}) => [{ json: { way, ...more } }];\n\nif (next === 'stop') return go('stop');\nif (next === 'change') return go('change', { ads, notes: notes || 'Write completely different ideas.' });\n\nconst cost = chosen.length * budget.price[next];\nif (chosen.length === 0) return go('again', { hint: 'Tick at least one ad.' });\nif (cost > budget.left_today) {\n  return go('again', { hint: `These ads cost ${usd(cost)}, but only ${usd(budget.left_today)} is left today. Tick fewer ads or choose the lower quality.` });\n}\nreturn go('film', { quality: next, ads: chosen });"
+      },
+      "id": "8e0450ff-d7cd-ac17-1363-e780f612eacf",
+      "name": "Read the choice",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        860
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ec1e1d9f-51fd-46c2-477c-57f11b5f70f6",
+                    "leftValue": "={{ $json.way }}",
+                    "rightValue": "film",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Film"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "18ba82e3-20d3-df2c-ac5d-be4e22eb0413",
+                    "leftValue": "={{ $json.way }}",
+                    "rightValue": "change",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Change"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "7c0ff1e1-db50-cf25-3849-87ce04db2c3a",
+                    "leftValue": "={{ $json.way }}",
+                    "rightValue": "again",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Again"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c1088aef-c946-354e-fab7-affe0f5ecc83",
+                    "leftValue": "={{ $json.way }}",
+                    "rightValue": "stop",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Stop"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c626d728-f70d-5619-0416-b156b6421f07",
+      "name": "Which way?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1320,
+        860
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "text",
+        "completionTitle": "Nothing was filmed",
+        "completionMessage": "You can close this page.",
+        "options": {}
+      },
+      "id": "d1e8f9da-b42e-8ebb-9bc5-369dc5d30daf",
+      "name": "Stop without filming",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.3,
+      "position": [
+        1320,
+        1110
+      ],
+      "webhookId": "f31ee867-460b-bd92-2378-cc0bf93d7533"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prepares one Seedance order for every chosen ad.\nconst { quality, ads } = $input.first().json;\nconst settings = $('Settings').first().json;\nconst form = $('Product form').first().json;\nconst seconds = Number(settings.seconds);\nconst resolution = settings[`${quality}_quality`];\n\nreturn ads.map((ad) => ({\n  json: {\n    ad_key: `${$execution.id}-${ad.number}`,\n    product: form['Product name'].trim(),\n    idea: ad.idea,\n    spoken_line: ad.spoken_line,\n    caption: ad.caption,\n    quality: resolution,\n    seconds,\n    cost_usd: $('Work out the budget').first().json.price[quality],\n    request: {\n      model: settings.video_model,\n      resolution,\n      ratio: settings.ratio,\n      duration: seconds,\n      generate_audio: true,\n      content: [\n        { type: 'text', text: `${ad.video_prompt} A warm voice says in ${form['Spoken language']}: \"${ad.spoken_line}\"` },\n        { type: 'image_url', role: 'reference_image', image_url: { url: settings.photo_url } },\n      ],\n    },\n  },\n}));"
+      },
+      "id": "3e3571b8-fb5b-1aab-54fe-45166891f225",
+      "name": "One order per ad",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        860
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://router.flatkey.ai/v1/videos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.request) }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1000
+            }
+          },
+          "response": {
+            "response": {
+              "neverError": true,
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "id": "ec2f8a84-71e4-3895-af85-6cc8bf781cc8",
+      "name": "Film the ads",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        860
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Open the ad list').first().json.id }}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ad_key": "={{ $('One order per ad').item.json.ad_key }}",
+            "day": "={{ $now.toISODate() }}",
+            "product": "={{ $('One order per ad').item.json.product }}",
+            "idea": "={{ $('One order per ad').item.json.idea }}",
+            "spoken_line": "={{ $('One order per ad').item.json.spoken_line }}",
+            "caption": "={{ $('One order per ad').item.json.caption }}",
+            "clip_id": "={{ $json.body?.id ?? '' }}",
+            "status": "ordered",
+            "quality": "={{ $('One order per ad').item.json.quality }}",
+            "seconds": "={{ $('One order per ad').item.json.seconds }}",
+            "cost_usd": "={{ $('One order per ad').item.json.cost_usd }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ad_key",
+              "displayName": "ad_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "day",
+              "displayName": "day",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "product",
+              "displayName": "product",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "idea",
+              "displayName": "idea",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "spoken_line",
+              "displayName": "spoken_line",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "caption",
+              "displayName": "caption",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "clip_id",
+              "displayName": "clip_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "quality",
+              "displayName": "quality",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "seconds",
+              "displayName": "seconds",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "cost_usd",
+              "displayName": "cost_usd",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "9bd2caba-16f9-5e93-af56-ba15dedc4352",
+      "name": "Save the orders",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1980,
+        860
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Collects the newest state of every clip and goes on when none of them is still being filmed.\nconst looks = new Map();\nfor (let round = 0; round < $runIndex; round++) {\n  for (const { json: look } of $('Look at the clips').all(0, round)) {\n    if (look.id) looks.set(look.id, look);\n  }\n}\n\nconst orders = $('One order per ad').all();\nconst clips = $('Film the ads').all().map(({ json: answer }, index) => {\n  const { ad_key, idea, spoken_line, caption, cost_usd } = orders[index].json;\n  const { statusCode, body } = answer;\n  const ad = { ad_key, idea, spoken_line, caption, id: body?.id, cost_usd };\n  if (ad.id) {\n    const clip = looks.get(ad.id) ?? body;\n    return { ...ad, status: clip.status, reason: clip.error?.message, cost_usd: clip.status === 'failed' ? 0 : cost_usd };\n  }\n  // No ID: either Flatkey refused the order, or its answer never came and nobody knows what happened.\n  if (statusCode >= 400 && statusCode < 500) {\n    const reason = statusCode === 429 ? 'Flatkey had too many orders at once. Try again in a few minutes.' : body?.error?.message ?? body?.message;\n    return { ...ad, status: 'refused', reason, cost_usd: 0 };\n  }\n  return { ...ad, status: 'unknown' };\n});\n\nconst open = clips.filter((clip) => !['completed', 'failed', 'refused', 'unknown'].includes(clip.status));\nconst all_done = open.length === 0 || $runIndex > 90; // 90 looks are 30 minutes\nreturn (all_done ? clips : open).map((clip) => ({ json: { ...clip, all_done } }));"
+      },
+      "id": "9a91b2e9-1f80-fdfb-a30d-d4ed4e7a44c3",
+      "name": "Check the clips",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        860
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d579d00b-9ee3-e229-4a01-79f45e24dcca",
+              "leftValue": "={{ $json.all_done }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "b1b4ba6b-f1b0-17d2-6622-25424f39044a",
+      "name": "All finished?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2420,
+        860
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 20
+      },
+      "id": "585f570a-4e50-ceda-2bf4-971bd62f7e88",
+      "name": "Wait 20 seconds",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2420,
+        1080
+      ],
+      "webhookId": "d40f9478-4470-fbb8-e622-bea0386a0e52"
+    },
+    {
+      "parameters": {
+        "url": "=https://router.flatkey.ai/v1/videos/{{ $json.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "b7ff417d-a606-00d7-dd28-9d8cbb9dc8bf",
+      "name": "Look at the clips",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2200,
+        1080
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Open the ad list').first().json.id }}"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "ad_key",
+              "condition": "eq",
+              "keyValue": "={{ $json.ad_key }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "={{ $json.status }}",
+            "cost_usd": "={{ $json.cost_usd }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ad_key",
+              "displayName": "ad_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "day",
+              "displayName": "day",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "product",
+              "displayName": "product",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "idea",
+              "displayName": "idea",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "spoken_line",
+              "displayName": "spoken_line",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "caption",
+              "displayName": "caption",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "clip_id",
+              "displayName": "clip_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "quality",
+              "displayName": "quality",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "seconds",
+              "displayName": "seconds",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "cost_usd",
+              "displayName": "cost_usd",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "b198273b-87a1-fdc6-8f60-fc39110c5fd4",
+      "name": "Update the ad list",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        2640,
+        770
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6678fe0d-943d-e09b-bc20-21d09c08191a",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "133a7c06-d089-46d7-72da-ae1f1c51446b",
+      "name": "Only finished clips",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        2640,
+        950
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://router.flatkey.ai/v1/videos/{{ $json.id }}/content",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "a274912d-e579-d3a9-9d61-0f2ec59d75d7",
+      "name": "Download the clips",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2860,
+        950
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Builds the last page of the form: a player, the text of the post and a download link for every ad.\nconst text = (value) => String(value ?? '').replace(/[&<>\"']/g, (sign) => `&#${sign.charCodeAt(0)};`);\nconst ads = $input.all().map((item) => item.json);\nconst list = '<a href=\"https://console.flatkey.ai/usage-logs/task\" target=\"_blank\">list of your Flatkey videos</a>';\n\nconst notReady = (ad) => {\n  if (['failed', 'refused'].includes(ad.status)) return `This ad could not be filmed, and you were not charged for it. The reason: ${text(ad.reason || 'not given')}`;\n  if (ad.status === 'unknown') return `Flatkey's answer to this order got lost, so it may still be filmed. Look at the ${list} before you order it again.`;\n  return `This ad takes longer than 30 minutes. You find it later in the ${list}.`;\n};\nconst cards = ads.map((ad) => {\n  const file = `https://router.flatkey.ai/v1/videos/${ad.id}/content`;\n  const done = ad.status === 'completed';\n  const clip = done ? `<video src=\"${file}\" controls playsinline preload=\"metadata\"></video>` : `<p class=\"note\">${notReady(ad)}</p>`;\n  return `<article>${clip}<h2>${text(ad.idea)}</h2><p>${text(ad.caption)}</p>${done ? `<a href=\"${file}\">Download the MP4</a>` : ''}</article>`;\n});\nconst cost = ads.reduce((sum, ad) => sum + ad.cost_usd, 0);\nconst intro = ads.some((ad) => ad.status === 'completed')\n  ? `They cost $${cost.toFixed(2)}. Save the ones you like now, because the links stop working after a while.`\n  : 'None of them is ready. Each ad says why.';\n\nconst page = `<style>\n  main { max-width: 960px; margin: 40px auto; padding: 0 16px; font-family: \"Open Sans\", sans-serif; color: #333; text-align: center; }\n  section { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; margin-top: 24px; }\n  article { width: 270px; padding: 16px; border: 1px solid #ddd; border-radius: 8px; background: #fff; }\n  video { width: 100%; max-height: 480px; border-radius: 6px; background: #000; }\n  h1 { font-size: 22px; } h2 { font-size: 16px; margin: 12px 0 4px; } p { font-size: 14px; margin: 0 0 12px; }\n  a { color: #d9480f; font-size: 14px; } .note { padding: 24px 8px; background: #fff4e6; border-radius: 6px; }\n</style>\n<main>\n  <h1>Your video ads</h1>\n  <p>${intro}</p>\n  <section>${cards.join('')}</section>\n</main>`;\n\nreturn [{ json: { page } }];"
+      },
+      "id": "5b1fdb15-99f1-48e6-e3cc-e90799155c12",
+      "name": "Make the result page",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        1130
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "showText",
+        "responseText": "={{ $json.page }}",
+        "options": {}
+      },
+      "id": "23312648-2e4a-b6d7-94ec-30a4136d250b",
+      "name": "Show the ads",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.3,
+      "position": [
+        2860,
+        1130
+      ],
+      "webhookId": "8516a69c-0cf2-09e0-89e2-62f21b8f68d1"
+    },
+    {
+      "parameters": {
+        "content": "### How it works\nThis workflow is for shop owners and marketers who need short video ads for a product and only have a photo of it. You see every idea and its price before anything is filmed.\n\n1. A form takes the photo, the product and the audience. DeepSeek checks that the photo can be used.\n2. DeepSeek writes three to six ideas that this product has not had yet. A code step checks them and sends weak ones back for repair.\n3. A second page shows the ideas with their price. You tick the ones you like, ask for changes or stop.\n4. Seedance films the ticked ads with your photo as the reference, so the product keeps its look. The last page plays them with sound, post text and a download link.\n\nEvery order is kept in an n8n data table. The workflow stops when your daily limit is reached.\n\n### Setup\nDeepSeek and Seedance both run through [Flatkey](https://flatkey.ai/?utm_source=n8n&utm_medium=template&utm_campaign=own_n8ntemplate), so you need one key and no extra nodes.\n1. Create a key at [console.flatkey.ai](https://console.flatkey.ai/sign-up?redirect=/keys&utm_source=n8n&utm_medium=template&utm_campaign=own_n8ntemplate) and add balance. Every finished clip is charged to it.\n2. Open **Upload the photo** and create a **Bearer Auth** credential with that key.\n3. Choose the same credential in **Check the photo**, **Write the ideas**, **Film the ads** and **Look at the clips**.\n4. Set your daily limit in **Settings**, start the workflow and fill in the form.\n\n### Customization\n- Change style, words to avoid, length, format and models in **Settings**. All Seedance models on Flatkey work.\n- To store or send the clips, add a node after **Download the clips**.\n\nTested in n8n 2.49.9, 2.50.18 and 3.7.3.",
+        "height": 760,
+        "width": 580
+      },
+      "id": "2e002392-d63f-489f-d997-62fb338d97ba",
+      "name": "About",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -680,
+        -250
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Photo and settings\nEverything you may want to change is in **Settings**: style, words to avoid, daily limit, length, format and models. The two prices there are only used when the price list can't be reached.",
+        "height": 440,
+        "width": 860,
+        "color": 7
+      },
+      "id": "af2fdefa-9089-757a-4d2c-ab2c41a180b1",
+      "name": "Note 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -50,
+        -250
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Is the photo good enough?\nDeepSeek looks for faces, blur and unclear products. Seedance refuses photos with the face of a real person, so it is better to know now.",
+        "height": 440,
+        "width": 640,
+        "color": 7
+      },
+      "id": "b478f979-58ac-d3f6-3886-8f09bcf991ab",
+      "name": "Note 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        830,
+        -250
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Price, daily limit and memory\nThe data table **Video ads** is created on the first run. It holds every order with its cost. From it the workflow knows what was spent today and which ideas a product already had.",
+        "height": 440,
+        "width": 1080,
+        "color": 7
+      },
+      "id": "9bd077a8-3137-b610-4457-12fdbd5cca20",
+      "name": "Note 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1490,
+        -250
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### If something is missing\nThe last page says why it stopped and what to do. Nothing is filmed in that case.",
+        "height": 330,
+        "width": 420,
+        "color": 7
+      },
+      "id": "98cdc393-2bd0-b663-bd53-0b5102e9e183",
+      "name": "Note stop",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1050,
+        210
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Ideas that pass a check\nDeepSeek writes the ideas. The code step finds lines that are too long for the clip, words you avoid, invented numbers and repeats. Then it sends the list back with these problems, at most twice.",
+        "height": 680,
+        "width": 640,
+        "color": 7
+      },
+      "id": "38a2fdc6-7614-2871-42f8-b598af43ff8b",
+      "name": "Note 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -50,
+        580
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 5. A person decides\nThe second page of the form shows each idea with its voice line, scene, post text and price. Tick ads to film, ask for changes as often as you like, or stop. An order above the daily limit is sent back with a hint.",
+        "height": 680,
+        "width": 860,
+        "color": 7
+      },
+      "id": "884db887-4095-f047-0d15-975260e7f3b6",
+      "name": "Note 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        610,
+        580
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 6. Seedance films the chosen ads\nEvery order is saved at once, so no clip gets lost. The loop looks every 20 seconds and stops after 30 minutes. Leave **Retry On Fail** off in **Film the ads**, or a clip can be ordered twice.",
+        "height": 680,
+        "width": 1080,
+        "color": 7
+      },
+      "id": "77787d90-e904-fecf-b258-d63df023896d",
+      "name": "Note 6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1490,
+        580
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 7. Results\nAdd Google Drive, Slack or your scheduler after **Download the clips**. Watch every ad before you publish it, and mark it as made with AI where your network asks for that.",
+        "height": 680,
+        "width": 420,
+        "color": 7
+      },
+      "id": "2fc45b49-1297-8c23-b70a-38fee4effb26",
+      "name": "Note 7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2590,
+        580
+      ]
+    }
+  ],
+  "connections": {
+    "Product form": {
+      "main": [
+        [
+          {
+            "node": "Upload the photo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload the photo": {
+      "main": [
+        [
+          {
+            "node": "Photo accepted?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Explain the problem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Photo accepted?": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Explain the problem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Check the photo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check the photo": {
+      "main": [
+        [
+          {
+            "node": "Read the photo check",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Explain the problem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the photo check": {
+      "main": [
+        [
+          {
+            "node": "Photo usable?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Photo usable?": {
+      "main": [
+        [
+          {
+            "node": "Look up the prices",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Explain the problem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Look up the prices": {
+      "main": [
+        [
+          {
+            "node": "Open the ad list",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Open the ad list": {
+      "main": [
+        [
+          {
+            "node": "Find past ads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find past ads": {
+      "main": [
+        [
+          {
+            "node": "Work out the budget",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Work out the budget": {
+      "main": [
+        [
+          {
+            "node": "Enough left today?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enough left today?": {
+      "main": [
+        [
+          {
+            "node": "Write the ideas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Explain the problem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write the ideas": {
+      "main": [
+        [
+          {
+            "node": "Check the ideas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check the ideas": {
+      "main": [
+        [
+          {
+            "node": "Ideas fine?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ideas fine?": {
+      "main": [
+        [
+          {
+            "node": "Build the choice page",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Write the ideas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build the choice page": {
+      "main": [
+        [
+          {
+            "node": "Choose the ads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Choose the ads": {
+      "main": [
+        [
+          {
+            "node": "Read the choice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the choice": {
+      "main": [
+        [
+          {
+            "node": "Which way?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Which way?": {
+      "main": [
+        [
+          {
+            "node": "One order per ad",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Write the ideas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build the choice page",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop without filming",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One order per ad": {
+      "main": [
+        [
+          {
+            "node": "Film the ads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Film the ads": {
+      "main": [
+        [
+          {
+            "node": "Save the orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save the orders": {
+      "main": [
+        [
+          {
+            "node": "Check the clips",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check the clips": {
+      "main": [
+        [
+          {
+            "node": "All finished?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All finished?": {
+      "main": [
+        [
+          {
+            "node": "Update the ad list",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Only finished clips",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Make the result page",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait 20 seconds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only finished clips": {
+      "main": [
+        [
+          {
+            "node": "Download the clips",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make the result page": {
+      "main": [
+        [
+          {
+            "node": "Show the ads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 20 seconds": {
+      "main": [
+        [
+          {
+            "node": "Look at the clips",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Look at the clips": {
+      "main": [
+        [
+          {
+            "node": "Check the clips",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Explain the problem": {
+      "main": [
+        [
+          {
+            "node": "Stop with a reason",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
