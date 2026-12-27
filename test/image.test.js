@@ -11,15 +11,7 @@ const seedream = {
 };
 const gemini = { ...seedream, model: 'gemini-3.1-flash-image' };
 
-const answerSeedream = ({ body }) =>
-	ok({
-		data: [
-			{
-				[body.response_format]:
-					body.response_format === 'url' ? 'https://example.com/1.png' : PNG.toString('base64'),
-			},
-		],
-	});
+const answerSeedream = () => ok({ data: [{ b64_json: PNG.toString('base64') }] });
 const answerGemini = () =>
 	ok({
 		candidates: [
@@ -79,12 +71,66 @@ test('every size of every Seedream model is one the model makes', async (t) => {
 	}
 });
 
-test('Seedream takes a file format and returns a link when asked', async (t) => {
-	const options = { fileFormat: 'jpeg', returnLink: true };
-	const { item, body } = await orderOf(t, { ...seedream, options });
+test('Seedream takes a file format', async (t) => {
+	const { body } = await orderOf(t, { ...seedream, options: { fileFormat: 'jpeg' } });
 	assert.equal(body.output_format, 'jpeg');
-	assert.equal(item.json.url, 'https://example.com/1.png');
-	assert.equal(item.binary, undefined);
+});
+
+test('every model returns a link when asked, and the link leads to the storage of Flatkey', async (t) => {
+	const cases = [
+		[seedream, answerSeedream, PNG, 'image/png'],
+		[gemini, answerGemini, JPEG, 'image/jpeg'],
+	];
+	for (const [model, answer, file, mimeType] of cases) {
+		const { items, requests } = await run(t, {
+			parameters: { ...model, options: { returnLink: true } },
+			service: (request) =>
+				request.url.includes('/temp-media/')
+					? ok({ data: { signed_url: 'https://storage.example.com/1' } })
+					: answer(request),
+		});
+		assert.deepEqual(
+			items[0].json,
+			{
+				model: model.model,
+				resolution: model === seedream ? '2K' : '1K',
+				mimeType,
+				url: 'https://storage.example.com/1',
+			},
+			model.model,
+		);
+		assert.equal(items[0].binary, undefined);
+		assert.equal(requests.length, 2);
+		assert.equal(requests[1].url, 'https://router.flatkey.ai/v1/temp-media/images');
+		assert.ok(requests[1].body.includes(file));
+	}
+});
+
+test('without a link the image is not lost', async (t) => {
+	const large = Buffer.concat([PNG, Buffer.alloc(20 * 1024 * 1024)]);
+	const refused = () => ok({ success: false, message: 'Uploads are closed' });
+	const lost = () => {
+		throw Object.assign(new Error('socket hang up'), { code: 'ECONNRESET' });
+	};
+	const cases = [
+		[PNG, refused, /^The image was not accepted, so there is no link/, 1],
+		[PNG, lost, /^No answer from Flatkey, so there is no link/, 4],
+		[large, refused, /^The image is larger than 20 MB, so there is no link/, 0],
+	];
+	for (const [file, upload, message, uploads] of cases) {
+		const { items, requests } = await run(t, {
+			parameters: { ...seedream, options: { returnLink: true, outputField: 'ad' } },
+			service: ({ url }) =>
+				url.includes('/temp-media/')
+					? upload()
+					: ok({ data: [{ b64_json: file.toString('base64') }] }),
+		});
+		assert.match(items[0].json.linkError, message);
+		assert.match(items[0].json.linkError, /The field "ad" holds the image/);
+		assert.equal(items[0].json.url, undefined);
+		assert.ok(items[0].binary.ad.data.equals(file));
+		assert.equal(requests.length, 1 + uploads, 'the image is ordered once');
+	}
 });
 
 test('Gemini gets its own request and the file type comes from the file', async (t) => {
@@ -122,7 +168,6 @@ test('what a model does not take is refused before anything is ordered', async (
 		[{ ...seedream, options: { resolution: '1K' } }, /Seedream 5\.0 does not make images in 1K/],
 		[{ ...gemini, options: { resolution: '3K' } }, /does not make images in 3K/],
 		[{ ...gemini, options: { fileFormat: 'png' } }, /does not let you choose the file format/],
-		[{ ...gemini, options: { returnLink: true } }, /returns files only/],
 		[
 			{ ...seedream, model: 'seedream-5-0-pro', options: { references: many } },
 			/at most 10 reference/,

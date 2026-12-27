@@ -29,10 +29,11 @@ async function withoutWaiting(t, work) {
 }
 
 /**
- * `service` answers the requests. `parameters` can be a function of the item's index.
+ * `service` answers the requests. `parameters` can be a function of the item's index. Someone stops
+ * the run when `stopped` is aborted.
  * Resolves to { items, requests }. A run that fails throws an error that carries `requests`.
  */
-async function run(t, { parameters, service, files = [{}], continueOnFail = false, cancelled }) {
+async function run(t, { parameters, service, files = [{}], continueOnFail = false, stopped }) {
 	const requests = [];
 	const send = async (options) => {
 		requests.push(options);
@@ -45,7 +46,7 @@ async function run(t, { parameters, service, files = [{}], continueOnFail = fals
 		getInputData: () => files.map(() => ({ json: {} })),
 		getNodeParameter: (name, item, fallback) => valuesOf(item)[name] ?? fallback,
 		continueOnFail: () => continueOnFail,
-		getExecutionCancelSignal: () => ({ aborted: cancelled?.() ?? false }),
+		getExecutionCancelSignal: () => stopped,
 		helpers: {
 			httpRequest: send,
 			httpRequestWithAuthentication: async (credential, options) => {

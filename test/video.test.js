@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 
-const { MP4, ok, refusal, run } = require('./n8n');
+const { JPEG, MP4, ok, refusal, run } = require('./n8n');
 
 const video = {
 	resource: 'video',
@@ -95,20 +95,27 @@ test('each model gets the shape it accepts', async (t) => {
 });
 
 test('Kling gets only the fields it knows', async (t) => {
-	const kling = {
-		model: 'kling-4.0',
-		startFrom: 'firstAndLastFrame',
-		firstFrame: PHOTO,
-		lastFrame: PHOTO,
-	};
-	assert.deepEqual(await bodyOf(t, kling), {
-		model: 'kling-4.0',
-		duration: 5,
-		resolution: '720p',
-		prompt: 'A paper boat drifts away',
-		image: PHOTO,
-		metadata: { image_tail: PHOTO },
-	});
+	for (const [model, duration, resolution] of [
+		['kling-4.0', 30, '720p'],
+		['kling-4.5-preview', 45, '480p'],
+	]) {
+		const kling = {
+			model,
+			duration,
+			resolution,
+			startFrom: 'firstAndLastFrame',
+			firstFrame: PHOTO,
+			lastFrame: PHOTO,
+		};
+		assert.deepEqual(await bodyOf(t, kling), {
+			model,
+			duration,
+			resolution,
+			prompt: 'A paper boat drifts away',
+			image: PHOTO,
+			metadata: { image_tail: PHOTO },
+		});
+	}
 });
 
 test('what a model does not take is refused before anything is ordered', async (t) => {
@@ -118,6 +125,7 @@ test('what a model does not take is refused before anything is ordered', async (
 		[{ duration: 3 }, /Seedance 2\.0 Mini does not make videos of 3 seconds/],
 		[{ duration: 4.5 }, /does not make videos of 4\.5 seconds/],
 		[{ resolution: '1080p' }, /does not make videos in 1080p/],
+		[{ model: 'magi-2' }, /Magi 2 does not make videos in 720p/],
 		[
 			{ startFrom: 'references', references: images(10) },
 			/at most 9 reference images and 3 reference videos/,
@@ -165,6 +173,27 @@ test('all videos of a run are ordered before the first one is waited for', async
 			['task_3', 2],
 		],
 	);
+});
+
+test('a run with more files and videos than Flatkey takes in a minute gets through', async (t) => {
+	const taken = { upload: [], download: [] };
+	const withinLimit = (kind, answer) => {
+		const lastMinute = taken[kind].filter((time) => Date.now() - time < 60_000);
+		if (lastMinute.length === 10) return { statusCode: 429, body: '' };
+		taken[kind].push(Date.now());
+		return answer();
+	};
+	const videos = videoService({}, () => withinLimit('download', () => ok(MP4)));
+	const { items } = await run(t, {
+		parameters: { ...video, startFrom: 'firstFrame', firstFrame: 'photo' },
+		files: Array(25).fill({ photo: JPEG }),
+		service: (request) =>
+			request.url.includes('/temp-media/')
+				? withinLimit('upload', () => ok({ data: { signed_url: PHOTO } }))
+				: videos(request),
+	});
+	assert.equal(items.length, 25);
+	assert.ok(items.every(({ binary }) => binary.data.data.equals(MP4)));
 });
 
 test('a look that fails for a moment does not end the wait', async (t) => {

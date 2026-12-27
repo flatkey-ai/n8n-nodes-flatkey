@@ -78,7 +78,7 @@ test('a refused upload shows the reason and nothing is ordered', async (t) => {
 	await assert.rejects(
 		run(t, { parameters, files: [{ clip: MP4 }], service: refused }),
 		(error) => {
-			assert.equal(error.message, 'Flatkey did not take the file in "clip"');
+			assert.equal(error.message, 'The file in "clip" was not accepted');
 			assert.equal(error.description, 'The image is too small');
 			assert.deepEqual(
 				error.requests.map(({ url }) => url),

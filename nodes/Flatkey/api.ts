@@ -16,13 +16,20 @@ export const CLIENT_HEADERS = { 'x-flatkey-client': 'n8n' };
 const CONSOLE_URL = 'https://console.flatkey.ai';
 
 /** The console keeps every finished image and video for 30 days. */
-const CHECK_FIRST = `The order may have been accepted all the same. Look for the result at ${CONSOLE_URL}/usage-logs/task before you run the node again.`;
+export const FINISHED_FILES_URL = `${CONSOLE_URL}/usage-logs/task`;
+
+const CHECK_FIRST = `The order may have been accepted all the same. Look for the result at ${FINISHED_FILES_URL} before you run the node again.`;
 
 /** Codes of a connection that never came about, so the request cannot have arrived. */
 const NOT_CONNECTED = ['EAI_AGAIN', 'ECONNREFUSED', 'ENOTFOUND'];
 
 /** Pauses before the same request is sent again. */
 const RETRY_AFTER_MS = [2_000, 5_000, 10_000];
+/**
+ * Flatkey takes ten uploads and ten video downloads a minute from one address. Together these
+ * pauses last longer than that minute, so a run with more files gets through.
+ */
+const RETRY_AFTER_429_MS = [...RETRY_AFTER_MS, 20_000, 30_000];
 
 const REQUEST_TIMEOUT_MS = 2 * 60_000;
 /** Large images and long videos can take several minutes. */
@@ -103,13 +110,15 @@ async function send(
 	order?: string,
 ): Promise<unknown> {
 	for (let attempt = 0; ; attempt++) {
-		const pause = isCancelled(this) ? undefined : RETRY_AFTER_MS[attempt];
+		// Once a run is stopped, nothing is sent any more.
+		this.getExecutionCancelSignal()?.throwIfAborted();
 		let response: IN8nHttpFullResponse;
 		try {
 			response = await request();
 		} catch (error) {
 			const { code, reason } = connectionFault(error);
 			const maybeAccepted = order !== undefined && !NOT_CONNECTED.includes(code);
+			const pause = RETRY_AFTER_MS[attempt];
 			if (maybeAccepted || pause === undefined) {
 				const advice = maybeAccepted
 					? CHECK_FIRST
@@ -132,6 +141,7 @@ async function send(
 
 		const { statusCode, body } = response;
 		if (statusCode < 400) return body;
+		const pause = (statusCode === 429 ? RETRY_AFTER_429_MS : RETRY_AFTER_MS)[attempt];
 		if (pause !== undefined && (order ? statusCode === 429 : isTemporary(statusCode))) {
 			await sleep(pause);
 			continue;

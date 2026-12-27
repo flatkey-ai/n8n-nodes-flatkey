@@ -6,9 +6,9 @@ import type {
 } from 'n8n-workflow';
 import { NodeOperationError } from 'n8n-workflow';
 
-import { flatkeyRequest } from './api';
+import { FINISHED_FILES_URL, flatkeyRequest } from './api';
 import type { Media } from './media';
-import { mimeTypeOfFile, readMedia } from './media';
+import { mimeTypeOfFile, readMedia, upload } from './media';
 
 interface ImageModel {
 	name: string;
@@ -167,7 +167,7 @@ export const imageProperties: INodeProperties[] = [
 				type: 'boolean',
 				default: false,
 				description:
-					'Whether to return a link that works for 24 hours instead of a file. Turn it on when an AI Agent uses this node. Works with the Seedream models.',
+					'Whether to return a link that works for 12 hours instead of a file. Turn it on when an AI Agent uses this node.',
 			},
 		],
 	},
@@ -209,12 +209,6 @@ export async function generateImage(
 			'Remove the option "File Format".',
 		);
 	}
-	if (options.returnLink && !seedream) {
-		throw refuse(
-			`${model.name} returns files only`,
-			'Turn off "Return a Link", or choose a Seedream model.',
-		);
-	}
 	const references = await readMedia.call(this, itemIndex, 'Reference Images', options.references);
 	if (references.some(({ mimeType }) => mimeType.startsWith('video/'))) {
 		throw refuse('Image models take images only', 'Remove the video from "Reference Images".');
@@ -231,29 +225,38 @@ export async function generateImage(
 	const image = seedream
 		? await orderSeedream.call(this, itemIndex, id, prompt, resolution, options, references)
 		: await orderGemini.call(this, itemIndex, id, prompt, resolution, options, references);
-	if (options.returnLink) return { json: { ...json, url: image } };
 
 	const file = Buffer.from(image, 'base64');
 	const mimeType = mimeTypeOfFile(file) ?? 'image/png';
+	const field = options.outputField || 'data';
+	json.mimeType = mimeType;
+	if (options.returnLink) {
+		try {
+			json.url = await upload.call(this, itemIndex, 'The image', file, mimeType);
+			return { json };
+		} catch (error) {
+			// The image is made and charged by now, so it is returned as a file rather than lost.
+			json.linkError = `${(error as Error).message}, so there is no link. The field "${field}" holds the image, and you also find it for 30 days at ${FINISHED_FILES_URL}`;
+		}
+	}
 	const binary = await this.helpers.prepareBinaryData(
 		file,
 		`image.${mimeType.split('/')[1]}`,
 		mimeType,
 	);
-	return { json: { ...json, mimeType }, binary: { [options.outputField || 'data']: binary } };
+	return { json, binary: { [field]: binary } };
 }
 
-/** Returns the image as Base64, or as a link when one was asked for. */
+/** Returns the image as Base64, like orderGemini. */
 async function orderSeedream(
 	this: IExecuteFunctions,
 	itemIndex: number,
 	model: string,
 	prompt: string,
 	resolution: string,
-	{ aspectRatio, fileFormat, returnLink }: ImageOptions,
+	{ aspectRatio, fileFormat }: ImageOptions,
 	references: Media[],
 ): Promise<string> {
-	const format = returnLink ? 'url' : 'b64_json';
 	const { data } = await flatkeyRequest.call(this, itemIndex, '/v1/images/generations', {
 		method: 'POST',
 		order: model,
@@ -263,12 +266,12 @@ async function orderSeedream(
 			size: aspectRatio ? seedreamSize(resolution, aspectRatio) : resolution,
 			...(references.length > 0 && { image: references.map(({ url }) => url) }),
 			...(fileFormat && { output_format: fileFormat }),
-			response_format: format,
+			response_format: 'b64_json',
 			// Seedream prints "AI-generated" into the image unless it is told not to.
 			watermark: false,
 		},
 	});
-	const image = (data as IDataObject[] | undefined)?.[0]?.[format];
+	const image = (data as IDataObject[] | undefined)?.[0]?.b64_json;
 	if (typeof image !== 'string') throw noImage(this, itemIndex);
 	return image;
 }

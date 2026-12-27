@@ -80,17 +80,25 @@ async function uploadField(
 			},
 		);
 	}
+	const url = await upload.call(this, itemIndex, `The file in "${field}"`, file, mimeType);
+	return { url, mimeType };
+}
+
+/** Puts a file into Flatkey's temporary storage and returns a link to it, which works for 12 hours. */
+export async function upload(
+	this: IExecuteFunctions,
+	itemIndex: number,
+	name: string,
+	file: Buffer,
+	mimeType: string,
+): Promise<string> {
 	const isVideo = mimeType.startsWith('video/');
 	const limit = isVideo ? 200 : 20;
 	if (file.length > limit * MEGABYTE) {
-		throw new NodeOperationError(
-			this.getNode(),
-			`The file in "${field}" is larger than ${limit} MB`,
-			{
-				itemIndex,
-				description: `"${parameter}" takes images of up to 20 MB and videos of up to 200 MB.`,
-			},
-		);
+		throw new NodeOperationError(this.getNode(), `${name} is larger than ${limit} MB`, {
+			itemIndex,
+			description: 'Flatkey takes images of up to 20 MB and videos of up to 200 MB.',
+		});
 	}
 
 	const boundary = `flatkey-${randomUUID()}`;
@@ -113,12 +121,12 @@ async function uploadField(
 	// A file that is refused is answered with status 200 and a message.
 	const url = (answer.data as IDataObject | undefined)?.signed_url;
 	if (typeof url !== 'string') {
-		throw new NodeOperationError(this.getNode(), `Flatkey did not take the file in "${field}"`, {
+		throw new NodeOperationError(this.getNode(), `${name} was not accepted`, {
 			itemIndex,
 			description: reasonOf(answer) ?? 'Try another file.',
 		});
 	}
-	return { url, mimeType };
+	return url;
 }
 
 /** The type of a file by its first bytes. The type an earlier node gives can be wrong. */

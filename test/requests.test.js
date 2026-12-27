@@ -107,14 +107,35 @@ test('a refusal says what to do next', async (t) => {
 	}
 });
 
-test('nothing is sent again after the run was stopped', async (t) => {
-	await assert.rejects(
-		run(t, { parameters: image, service: () => refusal(429, 'slow down'), cancelled: () => true }),
-		(error) => {
-			assert.equal(error.requests.length, 1);
-			return true;
-		},
-	);
+test('a request waits longer than a minute while Flatkey says "too many requests"', async (t) => {
+	const times = [];
+	const service = () => {
+		times.push(Date.now());
+		return refusal(429, 'slow down');
+	};
+	for (const parameters of [balance, image]) {
+		times.length = 0;
+		await assert.rejects(run(t, { parameters, service }), { message: 'Too many requests at once' });
+		assert.ok(times.at(-1) - times[0] > 60_000);
+	}
+});
+
+test('once a run is stopped nothing is ordered any more', async (t) => {
+	for (const answer of [picture, refusal(429, 'slow down')]) {
+		const stop = new AbortController();
+		const service = () => {
+			stop.abort();
+			return answer;
+		};
+		const { requests } = await run(t, {
+			parameters: image,
+			files: [{}, {}, {}],
+			continueOnFail: true,
+			service,
+			stopped: stop.signal,
+		});
+		assert.equal(requests.length, 1);
+	}
 });
 
 test('with "continue" a failed item does not stop the others', async (t) => {

@@ -1,6 +1,6 @@
 # @flatkey-ai/n8n-nodes-flatkey
 
-n8n nodes for [Flatkey](https://flatkey.ai/?utm_source=n8n&utm_medium=plugin&utm_campaign=own_n8n). They generate images and videos and run chat models in the AI Agent, all with one API key.
+n8n nodes for [Flatkey](https://flatkey.ai/?utm_source=n8n&utm_medium=plugin&utm_campaign=own_n8n). They generate images and videos and run chat models in the AI Agent, all with one API key. [See them at work](https://github.com/user-attachments/assets/a97dc3b4-cd37-43ff-8e3d-776fe97e6452) (film, 3 minutes).
 
 Flatkey makes this package and sells the API it connects to. [n8n](https://n8n.io/) is a [fair-code licensed](https://docs.n8n.io/reference/license/) workflow automation platform.
 
@@ -31,9 +31,11 @@ Give n8n a key of its own. You can [limit](https://docs.flatkey.ai/dashboard/api
 | Video | Get | Gets a video that was ordered earlier by its ID |
 | Account | Get Balance | Returns the balance that is left and what was used so far |
 
+<img src="https://raw.githubusercontent.com/flatkey-ai/n8n-nodes-flatkey/media/flatkey-node.png" alt="The Flatkey node in n8n, set to make a five-second video with Seedance 2.0 Mini from a prompt" width="420">
+
 Where a node asks for a file, enter the name of an input field that holds one, such as `data`, or an HTTPS address. Separate several files with commas. Images can be JPEG, PNG or WebP with up to 20 MB, videos MP4 or MOV with up to 200 MB.
 
-When a workflow has several items, all their videos are ordered first and then made side by side.
+When a workflow has several items, all their videos are ordered first and then made side by side. Flatkey takes ten uploads and ten video downloads a minute from one internet address. A run with more of them waits and goes on by itself.
 
 ### Image models
 
@@ -56,12 +58,14 @@ When a workflow has several items, all their videos are ordered first and then m
 | Wan 3.0, Wan 3.0 Prime | 480p, 720p, 1080p | 2 to 30 | 10 | 5 |
 | HappyWan, HappyWan Prime | 480p, 720p, 1080p | 2 to 45 | 50 | 10 |
 | Kling 4.0, Kling 4.0 Flash | 720p, 1080p | 3 to 30 | none | none |
+| Kling 4.5 Preview | 480p, 1080p | 3 to 45 | none | none |
+| Magi 2 | 1080p | 4 to 30 | 10 | 5 |
 
 Every model can also start from a first frame, or from a first and a last frame.
 
 ### As a tool of an AI Agent
 
-Connect the node to the **Tool** input of an AI Agent, and let the model fill in the prompt. For images, turn on the option **Return a Link**. An agent reads text, so it can pass on a link but not a file.
+Connect the node to the **Tool** input of an AI Agent, and let the model fill in the prompt. For images, turn on the option **Return a Link**. An agent reads text, so it can pass on a link but not a file. The link works for 12 hours.
 
 ## Flatkey Chat Model
 

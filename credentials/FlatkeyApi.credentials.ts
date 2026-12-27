@@ -41,5 +41,15 @@ export class FlatkeyApi implements ICredentialType {
 			baseURL: 'https://router.flatkey.ai',
 			url: '/v1/credits',
 		},
+		rules: [
+			{
+				type: 'responseCode',
+				properties: {
+					value: 401,
+					message:
+						'Flatkey does not accept this API key. Your keys are at https://console.flatkey.ai/keys.',
+				},
+			},
+		],
 	};
 }

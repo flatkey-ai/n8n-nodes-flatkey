@@ -55,7 +55,7 @@ const WAN: Omit<VideoModel, 'name' | 'value'> = {
 	images: 10,
 	videos: 5,
 };
-const KLING: Omit<VideoModel, 'name' | 'value'> = {
+const KLING_4: Omit<VideoModel, 'name' | 'value'> = {
 	resolutions: ['720p', '1080p'],
 	resolution: '720p',
 	seconds: [3, 30],
@@ -67,8 +67,25 @@ const KLING: Omit<VideoModel, 'name' | 'value'> = {
 const VIDEO_MODELS: VideoModel[] = [
 	{ name: 'HappyWan', value: 'happywan', ...HAPPYWAN },
 	{ name: 'HappyWan Prime', value: 'happywan-prime', ...HAPPYWAN },
-	{ name: 'Kling 4.0', value: 'kling-4.0', ...KLING },
-	{ name: 'Kling 4.0 Flash', value: 'kling-4.0-flash', ...KLING },
+	{ name: 'Kling 4.0', value: 'kling-4.0', ...KLING_4 },
+	{ name: 'Kling 4.0 Flash', value: 'kling-4.0-flash', ...KLING_4 },
+	{
+		name: 'Kling 4.5 Preview',
+		value: 'kling-4.5-preview',
+		...KLING_4,
+		resolutions: ['480p', '1080p'],
+		resolution: '480p',
+		seconds: [3, 45],
+	},
+	{
+		name: 'Magi 2',
+		value: 'magi-2',
+		resolutions: ['1080p'],
+		resolution: '1080p',
+		seconds: [4, 30],
+		images: 10,
+		videos: 5,
+	},
 	{
 		name: 'MiniMax H3',
 		value: 'MiniMax-H3',
@@ -276,7 +293,7 @@ export const videoProperties: INodeProperties[] = [
 				})),
 				default: '9:16',
 				description:
-					'The shape of the video. Without this option it follows your files or the prompt. Not for Kling.',
+					'The shape of the video. Without this option it follows your files or the prompt, and Magi 2 makes 16:9. Not for Kling.',
 			},
 			download,
 			{
@@ -526,7 +543,7 @@ async function readVideoMedia(
 	return references;
 }
 
-/** Seedance, MiniMax H3, Wan and HappyWan take a list with the prompt and every file. */
+/** Every model but Kling takes a list with the prompt and every file. */
 function contentFields(
 	model: string,
 	prompt: string,
