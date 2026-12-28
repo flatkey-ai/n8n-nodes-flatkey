@@ -90,6 +90,7 @@ Works with n8n 2 and 3. Tested with n8n 2.49.9, 2.50.18 and 3.7.3.
 ## Resources
 
 - [Flatkey in n8n](https://docs.flatkey.ai/guides/n8n)
+- [Vertical product video ads from one photo](https://n8n.io/workflows/26659-create-vertical-product-video-ads-from-one-photo-with-deepseek-and-seedance/), a ready workflow in n8n's library. It uses n8n's own HTTP Request node, so it runs without this package too
 - [Images](https://docs.flatkey.ai/guides/image-generation) and [videos](https://docs.flatkey.ai/guides/video-generation) with Flatkey, with the rules of each model
 - [n8n's guide to community nodes](https://docs.n8n.io/integrations/community-nodes/)
 - Help: [open an issue](https://github.com/flatkey-ai/n8n-nodes-flatkey/issues) or write to support@flatkey.ai
