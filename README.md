@@ -1,6 +1,6 @@
 # @flatkey-ai/n8n-nodes-flatkey
 
-n8n nodes for [Flatkey](https://flatkey.ai/?utm_source=n8n&utm_medium=plugin&utm_campaign=own_n8n). They generate images and videos and run chat models in the AI Agent, all with one API key. This film of 3 minutes shows them at work:
+n8n nodes for [Flatkey](https://flatkey.ai/?utm_source=n8n&utm_medium=plugin&utm_campaign=own_n8n), an AI infrastructure platform with one API key for AI models and tools. They generate images and videos and run chat models in the AI Agent, all with one API key. This film of 3 minutes shows them at work:
 
 https://github.com/user-attachments/assets/a97dc3b4-cd37-43ff-8e3d-776fe97e6452
 
