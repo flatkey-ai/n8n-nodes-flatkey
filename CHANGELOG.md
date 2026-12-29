@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3 (2026-12-29)
+
+- The package page says what Flatkey is: an AI infrastructure platform with image, video and text models. The nodes work as before.
+
 ## 0.1.2 (2026-12-27)
 
 - A run with more than ten files or videos no longer stops with "Too many requests at once". Flatkey takes ten uploads and ten video downloads a minute from one internet address, and the node now waits until the next one is let through.
