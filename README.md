@@ -10,10 +10,12 @@ Flatkey makes this package and sells the API it connects to. [n8n](https://n8n.i
 
 ## Installation
 
-1. In n8n, open **Settings > Community nodes** and select **Install**.
-2. Enter `@flatkey-ai/n8n-nodes-flatkey` and confirm.
+n8n has verified this package, so you find it in n8n's own search, in n8n Cloud and on your own server.
 
-No **Install** button on that page? n8n Cloud and n8n 3 install only packages that n8n has verified. On your own server you can allow others with the environment variable `N8N_UNVERIFIED_PACKAGES_ENABLED=true`.
+1. Open a workflow, click **+** and search for `Flatkey`.
+2. Choose **Flatkey** under **More from the community** and click **Install node**. Only an owner or an admin of the n8n instance can install it. After that, everyone on the instance can use it.
+
+Flatkey doesn't show up? In n8n Cloud, check that **Verified Community Nodes** is on in the admin panel, and restart the instance. On your own server, n8n loads the list of verified nodes from the internet every few hours. If your server can't reach it, open **Settings > Community nodes**, select **Install** and enter `@flatkey-ai/n8n-nodes-flatkey`. n8n 3 shows that button only with the environment variable `N8N_UNVERIFIED_PACKAGES_ENABLED=true`.
 
 n8n's [installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) explains the other ways to install.
 
