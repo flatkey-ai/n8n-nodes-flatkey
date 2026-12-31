@@ -1,5 +1,9 @@
 # Changelog
 
+## Not released yet
+
+- Kling 4.0 Flash offers 720p only, as Flatkey does since December 31, 2026. For 1080p, choose Kling 4.0.
+
 ## 0.1.3 (2026-12-29)
 
 - The package page says what Flatkey is: an AI infrastructure platform with image, video and text models. The nodes work as before.

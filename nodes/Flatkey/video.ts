@@ -68,7 +68,7 @@ const VIDEO_MODELS: VideoModel[] = [
 	{ name: 'HappyWan', value: 'happywan', ...HAPPYWAN },
 	{ name: 'HappyWan Prime', value: 'happywan-prime', ...HAPPYWAN },
 	{ name: 'Kling 4.0', value: 'kling-4.0', ...KLING_4 },
-	{ name: 'Kling 4.0 Flash', value: 'kling-4.0-flash', ...KLING_4 },
+	{ name: 'Kling 4.0 Flash', value: 'kling-4.0-flash', ...KLING_4, resolutions: ['720p'] },
 	{
 		name: 'Kling 4.5 Preview',
 		value: 'kling-4.5-preview',

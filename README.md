@@ -61,7 +61,8 @@ When a workflow has several items, all their videos are ordered first and then m
 | MiniMax H3 | 768P, 2K | 4 to 15 | 9 | 3 |
 | Wan 3.0, Wan 3.0 Prime | 480p, 720p, 1080p | 2 to 30 | 10 | 5 |
 | HappyWan, HappyWan Prime | 480p, 720p, 1080p | 2 to 45 | 50 | 10 |
-| Kling 4.0, Kling 4.0 Flash | 720p, 1080p | 3 to 30 | none | none |
+| Kling 4.0 | 720p, 1080p | 3 to 30 | none | none |
+| Kling 4.0 Flash | 720p | 3 to 30 | none | none |
 | Kling 4.5 Preview | 480p, 1080p | 3 to 45 | none | none |
 | Magi 2 | 1080p | 4 to 30 | 10 | 5 |
 
